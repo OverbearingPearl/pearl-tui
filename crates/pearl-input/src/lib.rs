@@ -10,4 +10,6 @@ pub mod completion;
 pub mod draft;
 
 pub use completion::Completion;
-pub use draft::{CaretPlacement, Placed, cell_of, cell_width, char_at, place, place_editor, place_with};
+pub use draft::{
+    CaretPlacement, Placed, cell_of, cell_width, char_at, place, place_editor, place_with,
+};

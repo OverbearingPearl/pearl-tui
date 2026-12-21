@@ -24,17 +24,21 @@ fn given_a_heading_when_drawn_then_the_hashes_are_gone_and_the_words_are_strong(
     assert!(said.contains("the plan"), "{said:?}");
     assert!(!said.contains("##"), "{said:?}");
     assert!(
-        rendered[0]
-            .spans
-            .iter()
-            .any(|span| span.style.add_modifier.contains(ratatui::style::Modifier::BOLD)),
+        rendered[0].spans.iter().any(|span| span
+            .style
+            .add_modifier
+            .contains(ratatui::style::Modifier::BOLD)),
         "the heading is not strong"
     );
 }
 
 #[rstest]
 fn given_a_list_and_inline_code_when_drawn_then_they_read_as_a_document() {
-    let rendered = lines("- one\n- `two`\n\n```rust\nfn x() {}\n```", 40, style::typed());
+    let rendered = lines(
+        "- one\n- `two`\n\n```rust\nfn x() {}\n```",
+        40,
+        style::typed(),
+    );
     let said = text(&rendered);
     assert!(said.contains("one"), "{said:?}");
     assert!(!said.contains('`'), "backticks reached the glass: {said:?}");

@@ -9,8 +9,8 @@
 //! module converts the caret's character column into the cells a terminal
 //! draws, which is why it needs `unicode-width`.
 
-use pearl_tui::fit;
 use pearl_text::Buffer;
+use pearl_tui::fit;
 use pearl_vim::SelectionShape;
 use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 

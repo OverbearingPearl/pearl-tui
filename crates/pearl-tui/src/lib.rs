@@ -27,11 +27,7 @@ pub mod testkit {
     }
 
     /// The cells of a drawn frame as rows of text, one line per row.
-    pub fn buffer_text(
-        terminal: &Terminal<TestBackend>,
-        width: u16,
-        height: u16,
-    ) -> String {
+    pub fn buffer_text(terminal: &Terminal<TestBackend>, width: u16, height: u16) -> String {
         let buffer = terminal.backend().buffer().clone();
         let mut out = String::new();
         for y in 0..height {

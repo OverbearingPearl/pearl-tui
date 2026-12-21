@@ -3,3 +3,6 @@
 *.jsonl.idx
 *.jsonl.state
 .pearl*
+
+# Cargo check target cache
+.cargo-check-target/

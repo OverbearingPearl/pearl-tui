@@ -34,14 +34,7 @@ fn given_a_draft_longer_than_the_box_when_placed_then_the_window_follows_the_car
 #[rstest]
 fn given_a_caret_placement_when_asked_then_the_window_starts_where_requested() {
     let text = "a\nb\nc\nd\ne\nf";
-    let placed = place_with(
-        &buffer(text, 0),
-        "",
-        None,
-        10,
-        2,
-        CaretPlacement::Top,
-    );
+    let placed = place_with(&buffer(text, 0), "", None, 10, 2, CaretPlacement::Top);
     assert_eq!(placed.lines, vec![String::from("a"), String::from(" b")]);
 }
 

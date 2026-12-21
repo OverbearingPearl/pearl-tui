@@ -7,15 +7,24 @@ use rstest::rstest;
 
 #[rstest]
 fn given_a_key_event_when_described_then_the_code_and_held_modifiers_are_named() {
-    let key = KeyEvent::new(KeyCode::Char('q'), KeyModifiers::CONTROL | KeyModifiers::ALT);
-    assert_eq!(describe_event(&Event::Key(key)), "key Char('q') CONTROL|ALT");
+    let key = KeyEvent::new(
+        KeyCode::Char('q'),
+        KeyModifiers::CONTROL | KeyModifiers::ALT,
+    );
+    assert_eq!(
+        describe_event(&Event::Key(key)),
+        "key Char('q') CONTROL|ALT"
+    );
     let plain = KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE);
     assert_eq!(describe_event(&Event::Key(plain)), "key Enter NONE");
 }
 
 #[rstest]
 fn given_paste_and_resize_when_described_then_their_size_is_named() {
-    assert_eq!(describe_event(&Event::Paste(String::from("你好"))), "paste 2 chars");
+    assert_eq!(
+        describe_event(&Event::Paste(String::from("你好"))),
+        "paste 2 chars"
+    );
     assert_eq!(describe_event(&Event::Resize(80, 24)), "resize 80x24");
 }
 

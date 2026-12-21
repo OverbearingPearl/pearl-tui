@@ -13,11 +13,11 @@ use crossterm::cursor::SetCursorStyle;
 use crossterm::event::{Event, KeyEvent, KeyModifiers, MouseEvent};
 use crossterm::execute;
 use pearl_terminal::{Enter, Event as TerminalEvent, Runtime};
+use ratatui::Terminal;
 use ratatui::backend::CrosstermBackend;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Position;
 use ratatui::layout::Rect;
-use ratatui::Terminal;
 
 /// How often a screen with work moving on it wakes to redraw. A screen at
 /// rest asks for no tick at all and parks in the terminal's reader, so an idle

@@ -11,7 +11,11 @@ fn given_chinese_text_when_measured_then_each_character_counts_two_columns() {
 
 #[rstest]
 fn given_more_items_than_fit_when_fitted_then_whole_items_stay_and_the_drop_is_named() {
-    let items = vec![String::from("a add"), String::from("s steer"), String::from("q quit")];
+    let items = vec![
+        String::from("a add"),
+        String::from("s steer"),
+        String::from("q quit"),
+    ];
     let row = fit(&items, 12, "  ");
     assert!(row.contains("a add"), "{row}");
     assert!(row.ends_with('…'), "{row}");
@@ -46,11 +50,18 @@ fn given_zero_room_when_cut_then_nothing_is_returned() {
 
 #[rstest]
 fn given_a_label_and_a_long_body_when_fitted_then_the_label_stays_and_the_end_of_the_body_does() {
-    let row = label_keeping("steer: ", "make the parser handle full-width punctuation", 24);
+    let row = label_keeping(
+        "steer: ",
+        "make the parser handle full-width punctuation",
+        24,
+    );
     assert!(row.starts_with("steer: "), "{row}");
     assert!(width_of(&row) <= 24, "{row}");
     assert!(row.contains('…'), "{row}");
-    assert!(row.ends_with("punctuation") || width_of(&row) == 24, "{row}");
+    assert!(
+        row.ends_with("punctuation") || width_of(&row) == 24,
+        "{row}"
+    );
 }
 
 #[rstest]
