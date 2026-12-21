@@ -1,0 +1,30 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+license = "MIT"
+repository = "https://github.com/OverbearingPearl/pearl-tui"
+authors = ["OverbearingPearl"]
+
+[workspace.dependencies]
+pearl-terminal = { git = "https://github.com/OverbearingPearl/pearl-terminal.git", rev = "5fa8866a12a688032d4006b50aaed5af53461fdc", version = "0.1.0" }
+pearl-text = { git = "https://github.com/OverbearingPearl/pearl-text.git", version = "0.1.5" }
+pearl-vim = { git = "https://github.com/OverbearingPearl/pearl-vim.git", rev = "6e108028212ba16ff3dcf4d7e35f149d27b14e5f", version = "0.2.4" }
+pearl-emacs = { git = "https://github.com/OverbearingPearl/pearl-emacs.git", rev = "503a22bc4e7afbc828deef93f621cd81243feb05", version = "0.2.7" }
+pearl-input = { path = "crates/pearl-input", version = "0.1.0" }
+ratatui = "0.30"
+crossterm = { version = "0.29", features = ["event-stream"] }
+unicode-width = "0.2"
+rstest = "0.29"
+
+[profile.dev.package."*"]
+debug = 0
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

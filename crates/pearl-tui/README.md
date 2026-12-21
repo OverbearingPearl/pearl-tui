@@ -1,0 +1,14 @@
+# pearl-tui
+
+Generic terminal UI toolkit:
+
+- `frame` — `Insets`, `Offset`, `Region`, `Surface` geometry.
+- `fit` — display-column measurement and whole-item fitting (`width_of`,
+  `fit`, `fit_keeping`, `head`, `tail`, `middle`, `label_keeping`,
+  `tail_path`).
+- `marks` — markdown answers drawn as styling and glyphs, never syntax.
+- `style` — attribute-only styles with an optional calm 256-colour hue.
+- `host` — the `Host` trait and `run` loop: terminal lease, probe, enhanced
+  key flags, the `Quiet` backend, cursor-shape suppression and the event log
+  (`PEARL_EVENT_LOG`).
+- `testkit` — a `TestBackend` terminal and plain-text frame reader.

@@ -1,0 +1,21 @@
+[package]
+name = "pearl-input"
+description = "Text input layout, completion and caret placement over pearl-text and its editors."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+readme = "README.md"
+keywords = ["cli", "tui", "input"]
+categories = ["command-line-utilities"]
+
+[dependencies]
+pearl-tui = { path = "../pearl-tui", version = "0.1.0" }
+pearl-text.workspace = true
+pearl-vim.workspace = true
+unicode-width.workspace = true
+
+[dev-dependencies]
+rstest.workspace = true

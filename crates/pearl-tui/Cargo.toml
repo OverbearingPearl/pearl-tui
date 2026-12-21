@@ -1,0 +1,21 @@
+[package]
+name = "pearl-tui"
+description = "Generic terminal UI toolkit: geometry, fitting, marks, attributes and an event-driven host loop."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+readme = "README.md"
+keywords = ["cli", "tui", "terminal"]
+categories = ["command-line-utilities"]
+
+[dependencies]
+pearl-terminal.workspace = true
+crossterm.workspace = true
+ratatui.workspace = true
+unicode-width.workspace = true
+
+[dev-dependencies]
+rstest.workspace = true
