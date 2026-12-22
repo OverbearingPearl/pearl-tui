@@ -45,6 +45,11 @@ pub trait Host {
     fn moving(&self) -> bool {
         false
     }
+    /// How far apart ticks are while `moving` is true. A spinner wants the
+    /// busy rate; a once-a-second countdown can ask for a slower wake.
+    fn tick(&self) -> Duration {
+        BUSY_TICK
+    }
     /// The caret shape the frame asks for while a prompt is focused.
     fn caret(&self) -> Option<SetCursorStyle> {
         None
@@ -137,7 +142,7 @@ fn event_loop(
         if host.settle() {
             continue;
         }
-        runtime.set_tick(host.moving().then_some(BUSY_TICK));
+        runtime.set_tick(host.moving().then_some(host.tick()));
         match runtime.next()? {
             TerminalEvent::Key(key) => {
                 log_terminal(log, &TerminalEvent::Key(key));

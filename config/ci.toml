@@ -5,7 +5,7 @@ crate-prefix = "pearl"
 main-crate = "pearl-tui"
 
 [layers]
-order = ["input", "ui"]
+order = ["ui", "input"]
 [layers.members]
 input = ["pearl-input"]
 ui = ["pearl-tui"]

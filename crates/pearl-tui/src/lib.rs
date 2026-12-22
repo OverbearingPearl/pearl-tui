@@ -5,13 +5,17 @@
 //! the terminal lease. Nothing here knows about queues, tasks or prices; a
 //! screen implements [`Host`] and paints its own state.
 
+pub mod chooser;
 pub mod fit;
+pub mod flash;
 pub mod frame;
 pub mod host;
 pub mod marks;
 pub mod style;
 
+pub use chooser::{Chooser, window};
 pub use fit::width_of as columns;
+pub use flash::Flash;
 pub use frame::{Insets, Offset, Region, Surface};
 pub use host::{BUSY_TICK, Host, Quiet, RunConfig, describe_event, park, run};
 pub use style::Theme;
