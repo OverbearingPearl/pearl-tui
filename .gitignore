@@ -11,3 +11,4 @@ pearl-*.jsonl.state
 
 # Cargo check target cache
 .cargo-check-target/
+pearl-shell-failures.jsonl
