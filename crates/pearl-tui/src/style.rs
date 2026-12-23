@@ -208,6 +208,45 @@ pub fn failed() -> Style {
     hued(Style::default().add_modifier(Modifier::BOLD), FAIL)
 }
 
+/// A reading that has left its band: weight and the same soft red a failure
+/// wears, and no glyph of its own.
+///
+/// `failed()` is bound to its `✗` and says a thing ended badly; `notice()` is
+/// one line of amber prose the human has to read. A number past its limit is
+/// neither -- nothing failed and there is no sentence to read -- so it takes
+/// the weight and the one red this palette owns, beside a label left in plain
+/// weight: the reading is louder, the name of the reading is not.
+pub fn alert() -> Style {
+    hued(Style::default().add_modifier(Modifier::BOLD), FAIL)
+}
+
+/// A header item and the key hint some of them carry at the end, split apart:
+/// `"300s (w|W)"` is `("300s", Some("(w|W)"))`.
+///
+/// The hint is furniture -- keys the eye skips once it has read the number --
+/// so the caller paints the two halves differently, and the rule for what
+/// counts as a hint belongs to the toolkit rather than to each screen. A hint
+/// is a parenthesised run of ASCII at the very end, with a reading in front of
+/// it; a key is a glyph and a legend is not, so a parenthesised run holding a
+/// space -- `(2 new)` -- stays part of the item, as does a parenthesis that is
+/// not at the end.
+pub fn split_hint(item: &str) -> (&str, Option<&str>) {
+    let Some(open) = item.rfind('(') else {
+        return (item, None);
+    };
+    let Some(inner) = item[open + 1..].strip_suffix(')') else {
+        return (item, None);
+    };
+    if inner.is_empty() || !inner.is_ascii() || inner.contains(char::is_whitespace) {
+        return (item, None);
+    }
+    let reading = item[..open].trim_end();
+    if reading.is_empty() {
+        return (item, None);
+    }
+    (reading, Some(&item[open..]))
+}
+
 /// A notice or a refused key: the one line the eye should land on.
 pub fn notice() -> Style {
     hued(Style::default().add_modifier(Modifier::BOLD), WARN)

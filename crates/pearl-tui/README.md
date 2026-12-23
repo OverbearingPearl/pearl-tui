@@ -7,7 +7,8 @@ Generic terminal UI toolkit:
   `fit`, `fit_keeping`, `head`, `tail`, `middle`, `label_keeping`,
   `tail_path`).
 - `marks` — markdown answers drawn as styling and glyphs, never syntax.
-- `style` — attribute-only styles with an optional calm 256-colour hue.
+- `style` — attribute-only styles with an optional calm 256-colour hue, and
+  `split_hint` for the key hint at the end of a header item.
 - `host` — the `Host` trait and `run` loop: terminal lease, probe, enhanced
   key flags, the `Quiet` backend, cursor-shape suppression and the event log
   (`PEARL_EVENT_LOG`).
