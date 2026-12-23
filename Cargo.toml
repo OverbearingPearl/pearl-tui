@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.13.0"
+version = "0.14.0"
 edition = "2024"
 rust-version = "1.89"
 license = "MIT"
@@ -15,7 +15,7 @@ pearl-terminal = { git = "https://github.com/OverbearingPearl/pearl-terminal.git
 pearl-text = { git = "https://github.com/OverbearingPearl/pearl-text.git", version = "0.1.6" }
 pearl-vim = { git = "https://github.com/OverbearingPearl/pearl-vim.git", rev = "7ab05eb14c650970a14dccc0274ea705840603cd", version = "0.2.5" }
 pearl-emacs = { git = "https://github.com/OverbearingPearl/pearl-emacs.git", rev = "70092e988d6923fdd3aaf6054e34863bd47fb68f", version = "0.2.8" }
-pearl-input = { path = "crates/pearl-input", version = "0.13.0" }
+pearl-input = { path = "crates/pearl-input", version = "0.14.0" }
 ratatui = "0.30"
 crossterm = { version = "0.29", features = ["event-stream"] }
 unicode-width = "0.2"

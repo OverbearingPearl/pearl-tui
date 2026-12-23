@@ -12,7 +12,7 @@ keywords = ["cli", "tui", "input"]
 categories = ["command-line-utilities"]
 
 [dependencies]
-pearl-tui = { path = "../pearl-tui", version = "0.13.0" }
+pearl-tui = { path = "../pearl-tui", version = "0.14.0" }
 pearl-text.workspace = true
 pearl-vim.workspace = true
 unicode-width.workspace = true
