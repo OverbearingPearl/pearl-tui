@@ -8,7 +8,7 @@ pearl-log.lock
 pearl-state.jsonl
 pearl-*.jsonl.idx
 pearl-*.jsonl.state
+pearl-round-failures.jsonl
 
 # Cargo check target cache
 .cargo-check-target/
-pearl-shell-failures.jsonl
