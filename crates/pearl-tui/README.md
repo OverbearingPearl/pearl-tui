@@ -13,3 +13,8 @@ Generic terminal UI toolkit:
   key flags, the `Quiet` backend, cursor-shape suppression and the event log
   (`PEARL_EVENT_LOG`).
 - `testkit` — a `TestBackend` terminal and plain-text frame reader.
+
+## In the family
+
+- **Built on:** `pearl-terminal`.
+- **Used by:** `pearl-input`, `pearl-keys-playground`, `pearl-ui`.

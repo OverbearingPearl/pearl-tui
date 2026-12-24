@@ -7,3 +7,8 @@ Text input presentation over `pearl-text`, `pearl-vim` and `pearl-emacs`:
   (`place`, `place_with`, `place_editor`, `CaretPlacement`, `Placed`).
 - `completion` — filesystem path completion offered on `Tab`
   (`Completion::offer`, `cycle`, `said`).
+
+## In the family
+
+- **Built on:** `pearl-text`, `pearl-tui`, `pearl-vim`.
+- **Used by:** `pearl-ui`.
