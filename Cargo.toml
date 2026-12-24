@@ -11,7 +11,7 @@ repository = "https://github.com/OverbearingPearl/pearl-tui"
 authors = ["OverbearingPearl"]
 
 [workspace.dependencies]
-pearl-terminal = { git = "https://github.com/OverbearingPearl/pearl-terminal.git", rev = "eebb98ec380b2c6bd8ae04286b7193d59c57fcd8", version = "0.1.2" }
+pearl-terminal = { git = "https://github.com/OverbearingPearl/pearl-terminal.git", rev = "b508cb0fe2fca7dc87e131edf7dba4b89ce166ef", version = "0.1.2" }
 pearl-text = { git = "https://github.com/OverbearingPearl/pearl-text.git", version = "0.1.7" }
 pearl-vim = { git = "https://github.com/OverbearingPearl/pearl-vim.git", rev = "b7563c9b331c41b54e264de183bb2087db710192", version = "0.2.6" }
 pearl-emacs = { git = "https://github.com/OverbearingPearl/pearl-emacs.git", rev = "9a20f6287d5e5d2ad61e0101f6e39a3080fb2bcc", version = "0.2.9" }
