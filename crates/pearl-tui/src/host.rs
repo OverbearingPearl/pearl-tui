@@ -1,10 +1,10 @@
 //! host --- the one event loop a pearl screen runs in.
 //!
-//! The loop owns the terminal lease (raw mode, alternate screen, the probe
-//! for enhanced keys), the backend wrapper that keeps a caret from blinking
-//! at the draw rate, and the wait on the runtime's event source. A screen
-//! supplies drawing and key handling through [`Host`]; nothing here knows
-//! what a task, a queue or a price is.
+//! The loop owns the terminal lease (the startup probe, the legacy notice,
+//! raw mode, alternate screen and enhanced keys), the backend wrapper that
+//! keeps a caret from blinking at the draw rate, and the wait on the runtime's
+//! event source. A screen supplies drawing and key handling through [`Host`];
+//! nothing here knows what a task, a queue or a price is.
 
 use std::io::{self, Stdout};
 use std::time::Duration;
@@ -12,7 +12,7 @@ use std::time::Duration;
 use crossterm::cursor::SetCursorStyle;
 use crossterm::event::{Event, KeyEvent, KeyModifiers, MouseEvent};
 use crossterm::execute;
-use pearl_terminal::{Enter, Event as TerminalEvent, Runtime};
+use pearl_terminal::{Enter, Event as TerminalEvent, Runtime, Terminal as TerminalInfo};
 use ratatui::Terminal;
 use ratatui::backend::CrosstermBackend;
 use ratatui::buffer::Buffer;
@@ -65,6 +65,11 @@ pub trait Host {
     }
     /// Whether the surface has asked to leave.
     fn quitting(&self) -> bool;
+    /// The terminal the loop probed before the screen was entered.
+    ///
+    /// Called before `ground` and `Screen::enter`, so a host can choose its
+    /// bindings from the support tier before the first frame.
+    fn terminal(&mut self, _info: &TerminalInfo) {}
     /// The terminal answered whether it speaks the enhanced key protocol.
     fn enhanced(&mut self, _capable: bool) {}
     /// The loop has left the terminal: persist whatever the surface owns.
@@ -87,15 +92,22 @@ impl Default for RunConfig {
 /// lease: raw mode and the alternate screen on entry, restored on every exit
 /// path including a panic.
 pub fn run<H: Host>(host: &mut H, config: RunConfig) -> io::Result<()> {
+    // Ask before borrowing the terminal: the probe speaks to /dev/tty, and a
+    // legacy notice reads a line that raw mode would never finish. Once the
+    // screen is entered, crossterm owns the tty and the answers are gone.
+    let info = pearl_terminal::probe();
+    host.terminal(&info);
+    {
+        let mut out = io::stdout();
+        let mut keys = io::stdin().lock();
+        pearl_terminal::ground(&mut out, &mut keys, &info)?;
+    }
     let mut screen = pearl_terminal::screen::Screen::enter(
         io::stdout(),
         Enter {
             mouse: config.mouse,
         },
     )?;
-    // Asked after raw mode so the replies are not echoed, and before the
-    // runtime exists so crossterm's reader thread does not eat them.
-    let info = pearl_terminal::probe();
     let asked = screen.enhance(info.encoding());
     host.enhanced(asked);
     let backend = Quiet::new(CrosstermBackend::new(io::stdout()));
