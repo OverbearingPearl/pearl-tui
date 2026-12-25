@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.14.0"
+version = "0.14.1"
 edition = "2024"
 rust-version = "1.89"
 license = "MIT"
@@ -11,10 +11,10 @@ repository = "https://github.com/OverbearingPearl/pearl-tui"
 authors = ["OverbearingPearl"]
 
 [workspace.dependencies]
-pearl-terminal = { git = "https://github.com/OverbearingPearl/pearl-terminal.git", rev = "b508cb0fe2fca7dc87e131edf7dba4b89ce166ef", version = "0.1.2" }
-pearl-text = { git = "https://github.com/OverbearingPearl/pearl-text.git", version = "0.1.7" }
-pearl-vim = { git = "https://github.com/OverbearingPearl/pearl-vim.git", rev = "b7563c9b331c41b54e264de183bb2087db710192", version = "0.2.6" }
-pearl-emacs = { git = "https://github.com/OverbearingPearl/pearl-emacs.git", rev = "9a20f6287d5e5d2ad61e0101f6e39a3080fb2bcc", version = "0.2.9" }
+pearl-terminal = { git = "https://github.com/OverbearingPearl/pearl-terminal.git", rev = "13249378f8abf71c90cb3ca98d87f885d0aa43fb", version = "0.1.3" }
+pearl-text = { git = "https://github.com/OverbearingPearl/pearl-text.git", version = "0.1.8" }
+pearl-vim = { git = "https://github.com/OverbearingPearl/pearl-vim.git", rev = "9532f053084ba654661aaa18977648a990a535b6", version = "0.2.7" }
+pearl-emacs = { git = "https://github.com/OverbearingPearl/pearl-emacs.git", rev = "8ffa399364f41c5084f853b00c0d7dbbd7096b5c", version = "0.2.11" }
 pearl-input = { path = "crates/pearl-input", version = "0.14.0" }
 ratatui = "0.30"
 crossterm = { version = "0.29", features = ["event-stream"] }
