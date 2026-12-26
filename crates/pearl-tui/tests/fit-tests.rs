@@ -71,3 +71,12 @@ fn given_a_deep_path_when_tail_path_is_taken_then_the_last_components_survive() 
     assert!(out.ends_with("pearl-agent"), "{out}");
     assert!(width_of(&out) <= 20, "{out}");
 }
+
+#[rstest]
+fn given_one_character_when_measured_then_its_columns_match_the_whole_text() {
+    use pearl_tui::char_width;
+    for c in ['a', '中', '─', '╭'] {
+        assert_eq!(char_width(c), width_of(&c.to_string()), "{c}");
+    }
+    assert_eq!(char_width('中'), 2);
+}

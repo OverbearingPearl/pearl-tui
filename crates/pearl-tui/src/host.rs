@@ -12,7 +12,7 @@ use std::time::Duration;
 use crossterm::cursor::SetCursorStyle;
 use crossterm::event::{Event, KeyEvent, KeyModifiers, MouseEvent};
 use crossterm::execute;
-use pearl_terminal::{Enter, Event as TerminalEvent, Runtime, Terminal as TerminalInfo};
+use pearl_terminal::{Enter, Event as TerminalEvent, Runtime};
 use ratatui::Terminal;
 use ratatui::backend::CrosstermBackend;
 use ratatui::buffer::Buffer;
@@ -69,7 +69,7 @@ pub trait Host {
     ///
     /// Called before `ground` and `Screen::enter`, so a host can choose its
     /// bindings from the support tier before the first frame.
-    fn terminal(&mut self, _info: &TerminalInfo) {}
+    fn terminal(&mut self, _info: &pearl_terminal::Terminal) {}
     /// The terminal answered whether it speaks the enhanced key protocol.
     fn enhanced(&mut self, _capable: bool) {}
     /// The loop has left the terminal: persist whatever the surface owns.
@@ -91,7 +91,7 @@ impl Default for RunConfig {
 /// Settle how this process counts East Asian Ambiguous characters, as the
 /// probe measured the terminal: a card framed in `╭─╮│` and cut by counting
 /// narrow columns drifts left on a wide console.
-fn pearl_tui_width(info: &TerminalInfo) {
+fn pearl_tui_width(info: &pearl_terminal::Terminal) {
     crate::fit::set_width(info.width());
 }
 
