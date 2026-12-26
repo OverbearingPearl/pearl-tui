@@ -114,13 +114,17 @@ pub fn run<H: Host>(host: &mut H, config: RunConfig) -> io::Result<()> {
     let mut terminal = Terminal::new(backend)?;
     let mut log = event_log();
     let result = event_loop(&mut terminal, host, &mut log);
+    // Put the caret back before the lease is handed back: leaving the
+    // alternate screen first hands the shell a cursor shape the surface
+    // chose, and a shell has no way to know it has to ask for its own.
+    let restored = execute!(terminal.backend_mut(), SetCursorStyle::DefaultUserShape)
+        .and_then(|()| terminal.show_cursor());
     // The screen is handed back here rather than after the frame's own
     // backend has been dropped: a `?` anywhere above this line, in the
     // drawing or in the wait, is a terminal left holding a flag stack the
     // next program reads keys through.
     screen.hand_back();
-    execute!(terminal.backend_mut(), SetCursorStyle::DefaultUserShape)?;
-    terminal.show_cursor()?;
+    restored?;
     host.done();
     result
 }

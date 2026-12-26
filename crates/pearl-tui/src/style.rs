@@ -53,6 +53,12 @@ fn detect_theme() -> Theme {
     if std::env::var_os("NO_COLOR").is_some_and(|value| !value.is_empty()) {
         return Theme::Mono;
     }
+    // Windows Terminal sets WT_SESSION in every tab it opens, and conhost
+    // sets nothing: without TERM, the variable is the one answer that the
+    // terminal can draw hue at all. NO_COLOR still wins above it.
+    if std::env::var_os("WT_SESSION").is_some_and(|value| !value.is_empty()) {
+        return Theme::Color;
+    }
     let truecolor = std::env::var("COLORTERM")
         .map(|value| !value.is_empty())
         .unwrap_or(false);
