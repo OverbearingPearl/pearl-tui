@@ -15,7 +15,6 @@ categories = ["command-line-utilities"]
 pearl-tui = { path = "../pearl-tui", version = "0.14.3" }
 pearl-text.workspace = true
 pearl-vim.workspace = true
-unicode-width.workspace = true
 
 [dev-dependencies]
 rstest.workspace = true

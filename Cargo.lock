@@ -888,7 +888,6 @@ dependencies = [
  "pearl-tui",
  "pearl-vim",
  "rstest",
- "unicode-width",
 ]
 
 [[package]]

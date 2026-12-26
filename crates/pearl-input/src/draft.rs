@@ -7,12 +7,12 @@
 //!
 //! Positions are counted in characters, never bytes (see `pearl-text`); this
 //! module converts the caret's character column into the cells a terminal
-//! draws, which is why it needs `unicode-width`.
+//! draws through `pearl_tui::fit`, so the ambiguous-width answer the probe
+//! settled on is the one every row is measured by.
 
 use pearl_text::Buffer;
 use pearl_tui::fit;
 use pearl_vim::SelectionShape;
-use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
 /// How many cells one character of a draft takes on the glass. A tab is not
 /// a column of its own: a terminal that sees one moves to its next tab stop,
@@ -20,11 +20,7 @@ use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 /// other cell is measured against, so the draft draws it as one space and
 /// counts it as one cell. Every other character is its own drawn width.
 pub fn cell_width(c: char) -> usize {
-    if c == '\t' {
-        1
-    } else {
-        UnicodeWidthChar::width(c).unwrap_or(0)
-    }
+    if c == '\t' { 1 } else { fit::char_width(c) }
 }
 
 /// The column a character index lands on, counted in cells from the row's
@@ -126,7 +122,7 @@ pub fn place_editor(
     shape: SelectionShape,
     found: &[(usize, usize)],
 ) -> Placed {
-    let label_width = UnicodeWidthStr::width(label);
+    let label_width = fit::width_of(label);
     let width = width.max(1);
     // The first row of the text carries the label, so it has that much less
     // room; every row after it keeps the one column of margin the surface
@@ -229,9 +225,9 @@ pub fn place_editor(
     }
 
     if let Some(hint) = hint {
-        let hint_width = UnicodeWidthStr::width(hint);
+        let hint_width = fit::width_of(hint);
         let last = lines.len() - 1;
-        let taken = UnicodeWidthStr::width(lines[last].as_str());
+        let taken = fit::width_of(lines[last].as_str());
         if taken + 1 + hint_width <= width {
             let pad = width - taken - hint_width;
             lines[last].push_str(&" ".repeat(pad));
