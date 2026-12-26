@@ -9,11 +9,48 @@
 //! counting characters runs past the glass and is clipped by the terminal
 //! without a mark -- see ADR 21.
 
+use std::sync::OnceLock;
+
+pub use pearl_terminal::Width;
 use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
+
+/// How wide the terminal draws an East Asian Ambiguous character such as
+/// `╭`, `─` and `│`. `unicode-width` counts one column; a Chinese Windows
+/// console set to ambiguous-wide draws two, and a row laid out by counting
+/// the narrow width drifts left and leaves the previous frame showing.
+///
+/// The width is settled once for the process: `PEARL_AMBIGUOUS_WIDTH=narrow|
+/// wide` when the person set it, otherwise the narrow default. A screen that
+/// measured the terminal (`pearl_terminal::probe().width()`) hands the answer
+/// to [`set_width`] before the first frame.
+pub fn width() -> Width {
+    static WIDTH: OnceLock<Width> = OnceLock::new();
+    *WIDTH.get_or_init(|| {
+        pearl_terminal::width_override(std::env::var(pearl_terminal::WIDTH_ENV).ok().as_deref())
+            .unwrap_or(Width::Narrow)
+    })
+}
+
+/// Settle the ambiguous width for this process, as the probe measured it.
+pub fn set_width(width: Width) {
+    static WIDTH: OnceLock<Width> = OnceLock::new();
+    let _ = WIDTH.set(width);
+}
+
+/// How many columns one character takes on the glass.
+pub fn char_width(c: char) -> usize {
+    match width() {
+        Width::Narrow => UnicodeWidthChar::width(c).unwrap_or(0),
+        Width::Wide => UnicodeWidthChar::width_cjk(c).unwrap_or(0),
+    }
+}
 
 /// How many columns a piece of text takes on the glass.
 pub fn width_of(text: &str) -> usize {
-    UnicodeWidthStr::width(text)
+    match width() {
+        Width::Narrow => UnicodeWidthStr::width(text),
+        Width::Wide => UnicodeWidthStr::width_cjk(text),
+    }
 }
 
 /// Join as many whole items as fit, least important last. When any are dropped
@@ -65,7 +102,7 @@ pub fn head(text: &str, room: usize) -> String {
     let keep = room.saturating_sub(1);
     let mut out = String::new();
     for c in text.chars() {
-        let w = UnicodeWidthChar::width(c).unwrap_or(0);
+        let w = char_width(c);
         if width_of(&out) + w > keep {
             break;
         }
@@ -88,7 +125,7 @@ pub fn tail(text: &str, room: usize) -> String {
     let mut taken: Vec<char> = Vec::new();
     let mut held = 0;
     for c in text.chars().rev() {
-        let w = UnicodeWidthChar::width(c).unwrap_or(0);
+        let w = char_width(c);
         if held + w > keep {
             break;
         }
@@ -127,7 +164,7 @@ pub fn middle(text: &str, room: usize) -> String {
     let mut taken: Vec<char> = Vec::new();
     let mut held = 0;
     for c in text.chars().rev() {
-        let w = UnicodeWidthChar::width(c).unwrap_or(0);
+        let w = char_width(c);
         if held + w > tail_room {
             break;
         }
@@ -149,7 +186,7 @@ fn whole_words(text: &str, room: usize) -> String {
     let mut held = 0;
     let mut boundary: Option<usize> = None;
     for (at, c) in text.char_indices() {
-        let w = UnicodeWidthChar::width(c).unwrap_or(0);
+        let w = char_width(c);
         if held + w > room {
             break;
         }
@@ -164,7 +201,7 @@ fn whole_words(text: &str, room: usize) -> String {
     let mut out = String::new();
     let mut held = 0;
     for c in text.chars() {
-        let w = UnicodeWidthChar::width(c).unwrap_or(0);
+        let w = char_width(c);
         if held + w > room {
             break;
         }
