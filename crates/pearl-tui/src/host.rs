@@ -88,6 +88,13 @@ impl Default for RunConfig {
     }
 }
 
+/// Settle how this process counts East Asian Ambiguous characters, as the
+/// probe measured the terminal: a card framed in `╭─╮│` and cut by counting
+/// narrow columns drifts left on a wide console.
+fn pearl_tui_width(info: &TerminalInfo) {
+    crate::fit::set_width(info.width());
+}
+
 /// Run the live screen until [`Host::quitting`] says so. Owns the terminal
 /// lease: raw mode and the alternate screen on entry, restored on every exit
 /// path including a panic.
@@ -96,6 +103,7 @@ pub fn run<H: Host>(host: &mut H, config: RunConfig) -> io::Result<()> {
     // legacy notice reads a line that raw mode would never finish. Once the
     // screen is entered, crossterm owns the tty and the answers are gone.
     let info = pearl_terminal::probe();
+    pearl_tui_width(&info);
     host.terminal(&info);
     {
         let mut out = io::stdout();

@@ -16,7 +16,6 @@
 
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
-use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
 /// A rule, for a heading's underline and a horizontal line of its own.
 const RULE: char = '─';
@@ -48,7 +47,7 @@ fn rows(text: &str, width: usize, body: Style) -> Vec<Line<'static>> {
             }
             // Code is not wrapped. A command broken across two rows is not the
             // command that ran, so the right edge cuts and says it cut.
-            let room = width.saturating_sub(UnicodeWidthStr::width(EDGE));
+            let room = width.saturating_sub(crate::fit::width_of(EDGE));
             out.push(Line::from(vec![
                 Span::styled(EDGE, dim),
                 Span::styled(crate::fit::head(raw, room), body),
@@ -170,7 +169,7 @@ fn ordered(text: &str) -> Option<(String, &str)> {
 /// set behind `edge`.
 fn beside(edge: &str, content: &str, width: usize, style: Style) -> Vec<Line<'static>> {
     let dim = crate::style::dim();
-    let pad = UnicodeWidthStr::width(edge);
+    let pad = crate::fit::width_of(edge);
     let room = width.saturating_sub(pad).max(1);
     rows(content, room, style)
         .into_iter()
@@ -203,7 +202,7 @@ fn indent(
     style: Style,
     dim: Style,
 ) -> Vec<Line<'static>> {
-    let pad = UnicodeWidthStr::width(prefix);
+    let pad = crate::fit::width_of(prefix);
     let room = width.saturating_sub(pad).max(1);
     let rows = wrap(inline(content, style), room);
     let mut out: Vec<Line<'static>> = Vec::new();
@@ -377,7 +376,7 @@ fn wrap(spans: Vec<Span<'static>>, width: usize) -> Vec<Vec<Span<'static>>> {
         let mut wide = 0;
         let mut last_space: Option<usize> = None;
         while end < cells.len() {
-            let cell = UnicodeWidthChar::width(cells[end].0).unwrap_or(0);
+            let cell = crate::fit::char_width(cells[end].0);
             if wide + cell > width {
                 break;
             }
@@ -536,7 +535,7 @@ fn dashes(line: &str) -> Option<Vec<Align>> {
 fn plain_width(cell: &str) -> usize {
     inline(cell, Style::default())
         .iter()
-        .map(|span| UnicodeWidthStr::width(span.content.as_ref()))
+        .map(|span| crate::fit::width_of(span.content.as_ref()))
         .sum()
 }
 
@@ -544,7 +543,7 @@ fn plain_width(cell: &str) -> usize {
 fn padded(spans: Vec<Span<'static>>, wide: usize, align: Align) -> Vec<Span<'static>> {
     let used: usize = spans
         .iter()
-        .map(|span| UnicodeWidthStr::width(span.content.as_ref()))
+        .map(|span| crate::fit::width_of(span.content.as_ref()))
         .sum();
     let pad = wide.saturating_sub(used);
     let (before, after) = match align {
