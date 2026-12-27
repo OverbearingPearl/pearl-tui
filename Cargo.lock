@@ -882,7 +882,7 @@ dependencies = [
 
 [[package]]
 name = "pearl-input"
-version = "0.14.3"
+version = "0.14.4"
 dependencies = [
  "pearl-text",
  "pearl-tui",
@@ -907,7 +907,7 @@ source = "git+https://github.com/OverbearingPearl/pearl-text.git#54a6a920c4b09f8
 
 [[package]]
 name = "pearl-tui"
-version = "0.14.3"
+version = "0.14.4"
 dependencies = [
  "crossterm",
  "pearl-terminal",
