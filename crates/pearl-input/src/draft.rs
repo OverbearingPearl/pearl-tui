@@ -139,11 +139,19 @@ pub fn place_editor(
     let (mut byte, mut offset, mut used) = (0, 0, 0);
     let mut room = first_room;
     let mut position = None;
+    // The glyph the caret stands on may not fit the end of the row it is on.
+    // It is drawn at the start of the next row, so the caret goes with it,
+    // to column 0 there, rather than being left on the row behind.
+    let mut wrapped = false;
     for (i, (at, c)) in text.char_indices().enumerate() {
-        if i == buffer.caret() {
-            position = Some((rows.len(), used));
-        }
         let cell = cell_width(c);
+        if i == buffer.caret() {
+            if c != '\n' && used + cell > room {
+                wrapped = true;
+            } else {
+                position = Some((rows.len(), used));
+            }
+        }
         if c == '\n' || used + cell > room {
             rows.push((&text[byte..at], offset));
             let skip = usize::from(c == '\n');
@@ -151,6 +159,10 @@ pub fn place_editor(
             offset = i + skip;
             room = row_room;
             used = 0;
+            if wrapped {
+                position = Some((rows.len(), 0));
+                wrapped = false;
+            }
         }
         if c != '\n' {
             used += cell;

@@ -55,3 +55,14 @@ fn given_a_word_that_names_nothing_when_completion_is_offered_then_it_offers_not
     let dir = Path::new("/");
     assert!(Completion::offer("zzzz-no-such-path", 17, dir).is_none());
 }
+
+#[rstest]
+fn given_a_caret_on_a_character_that_wraps_when_placed_then_the_caret_lands_at_column_zero_of_the_new_row()
+ {
+    let placed = place(&buffer("abcdefghij", 8), "> ", None, 10, 4);
+    assert_eq!(
+        placed.lines,
+        vec![String::from("> abcdefgh"), String::from(" ij")]
+    );
+    assert_eq!(placed.caret, (1, 1));
+}
