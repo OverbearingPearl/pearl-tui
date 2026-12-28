@@ -23,8 +23,9 @@ use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 /// wide` when the person set it, otherwise the narrow default. A screen that
 /// measured the terminal (`pearl_terminal::probe().width()`) hands the answer
 /// to [`set_width`] before the first frame.
+static WIDTH: OnceLock<Width> = OnceLock::new();
+
 pub fn width() -> Width {
-    static WIDTH: OnceLock<Width> = OnceLock::new();
     *WIDTH.get_or_init(|| {
         pearl_terminal::width_override(std::env::var(pearl_terminal::WIDTH_ENV).ok().as_deref())
             .unwrap_or(Width::Narrow)
@@ -33,7 +34,6 @@ pub fn width() -> Width {
 
 /// Settle the ambiguous width for this process, as the probe measured it.
 pub fn set_width(width: Width) {
-    static WIDTH: OnceLock<Width> = OnceLock::new();
     let _ = WIDTH.set(width);
 }
 
