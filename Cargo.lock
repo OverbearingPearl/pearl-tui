@@ -919,7 +919,7 @@ dependencies = [
 [[package]]
 name = "pearl-vim"
 version = "0.2.7"
-source = "git+https://github.com/OverbearingPearl/pearl-vim.git?rev=2be79471215af980c92a9330c036d84fe95d255e#2be79471215af980c92a9330c036d84fe95d255e"
+source = "git+https://github.com/OverbearingPearl/pearl-vim.git?rev=e179210a14146488667f8e188de510fb797aeb81#e179210a14146488667f8e188de510fb797aeb81"
 dependencies = [
  "pearl-text",
  "unicode-width",
