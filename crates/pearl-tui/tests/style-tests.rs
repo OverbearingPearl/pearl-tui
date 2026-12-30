@@ -78,11 +78,26 @@ fn lit(text: &str, phase: u64) -> usize {
 }
 
 #[rstest]
-#[case("abcdefghijk", 8, "a wide run's crest stops at eight cells")]
-#[case("abcdefgh", 8, "an eight-cell run is exactly the widest crest")]
-#[case("abcde", 5, "a five-cell run lights whole, never wider than itself")]
+#[case("abcdefghij", 3, "a ten-cell run is swept by a three-cell crest")]
+#[case("abcdefghijk", 3, "an eleven-cell run is swept by a three-cell crest")]
+#[case(
+    "abcdefghijklmnopqrstu",
+    7,
+    "a twenty-one-cell run scales to a seven-cell crest"
+)]
+#[case(
+    "abcdefghijklmnopqrstuvwx",
+    8,
+    "a twenty-four-cell run fills the crest to eight"
+)]
+#[case(
+    "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrst",
+    8,
+    "a long run's crest stops at eight cells"
+)]
+#[case("abcde", 3, "a five-cell run is swept by the narrowest crest")]
 #[case("abc", 3, "a three-cell run lights whole")]
-fn given_a_run_when_the_shimmer_sweeps_then_the_crest_is_three_to_eight_cells(
+fn given_a_run_when_the_shimmer_sweeps_then_the_crest_scales_and_stays_three_to_eight(
     #[case] text: &str,
     #[case] widest: usize,
     #[case] why: &str,

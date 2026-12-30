@@ -95,10 +95,20 @@ pub fn dim() -> Style {
 
 /// The bounds on how many cells the shimmer's crest lights at once. Below
 /// three a band reads as a blink rather than light moving; above eight the
-/// crest stops looking like a sweep and starts painting the line. A run
-/// shorter than the lower bound lights whole.
+/// crest stops looking like a sweep and starts painting the line.
 const CREST_MIN: usize = 3;
 const CREST_MAX: usize = 8;
+
+/// The crest is a third of the run it crosses, so the light stays in
+/// proportion to what it paints: a ten-cell badge is swept by three cells,
+/// never by eight. A run too short to reach the lower bound lights as far as
+/// its own length allows.
+const CREST_PER: usize = 3;
+
+/// How many cells of a `len`-cell run the shimmer lights at once.
+fn crest_of(len: usize) -> usize {
+    (len / CREST_PER).clamp(CREST_MIN, CREST_MAX)
+}
 
 /// A run of text with one moving highlight sweeping across it, left to
 /// right. `rest` is how the quiet cells are painted; the crest is always
@@ -111,7 +121,7 @@ pub fn shimmer_spans(text: &str, rest: Style, phase: u64) -> Vec<Span<'static>> 
     }
     let chars: Vec<char> = text.chars().collect();
     let len = chars.len();
-    let crest = len.clamp(CREST_MIN, CREST_MAX) as isize;
+    let crest = crest_of(len) as isize;
     let cycle = (len as u64).saturating_add(crest as u64).saturating_add(4);
     let head = ((phase / 2) % cycle.max(1)) as isize - 2;
     let active = |at: usize| {
