@@ -52,3 +52,29 @@ fn given_a_header_item_when_split_then_the_key_hint_comes_off_the_end(
 ) {
     assert_eq!(style::split_hint(item), (reading, hint));
 }
+
+#[rstest]
+fn given_a_long_run_when_the_shimmer_sweeps_then_its_crest_lights_eight_cells() {
+    let text = "the queue is draining its last round";
+    let spans = style::shimmer_spans(text, style::dim(), 20);
+    let lit: usize = spans
+        .iter()
+        .filter(|span| span.style.add_modifier.contains(Modifier::BOLD))
+        .map(|span| span.content.chars().count())
+        .sum();
+    assert_eq!(
+        lit, 8,
+        "the crest is not a band eight cells wide: {spans:#?}"
+    );
+}
+
+#[rstest]
+fn given_a_short_run_when_the_shimmer_sweeps_then_the_crest_is_the_whole_run() {
+    let spans = style::shimmer_spans("abc", style::dim(), 8);
+    let lit: usize = spans
+        .iter()
+        .filter(|span| span.style.add_modifier.contains(Modifier::BOLD))
+        .map(|span| span.content.chars().count())
+        .sum();
+    assert_eq!(lit, 3, "a short run lost its light: {spans:#?}");
+}
