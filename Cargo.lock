@@ -893,7 +893,7 @@ dependencies = [
 [[package]]
 name = "pearl-terminal"
 version = "0.1.6"
-source = "git+https://github.com/OverbearingPearl/pearl-terminal.git?rev=55ff348a99b7e630ea2b4708529334ae2af7611a#55ff348a99b7e630ea2b4708529334ae2af7611a"
+source = "git+https://github.com/OverbearingPearl/pearl-terminal.git?rev=42a7c6e23a0fbf416140d8556044ef061f5b7be0#42a7c6e23a0fbf416140d8556044ef061f5b7be0"
 dependencies = [
  "crossterm",
  "futures",
