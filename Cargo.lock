@@ -882,7 +882,7 @@ dependencies = [
 
 [[package]]
 name = "pearl-input"
-version = "0.14.5"
+version = "0.14.6"
 dependencies = [
  "pearl-text",
  "pearl-tui",
@@ -892,8 +892,8 @@ dependencies = [
 
 [[package]]
 name = "pearl-terminal"
-version = "0.1.5"
-source = "git+https://github.com/OverbearingPearl/pearl-terminal.git?rev=148257215c14d99cfb2461ee1143a6d177d2d3de#148257215c14d99cfb2461ee1143a6d177d2d3de"
+version = "0.1.6"
+source = "git+https://github.com/OverbearingPearl/pearl-terminal.git?rev=55ff348a99b7e630ea2b4708529334ae2af7611a#55ff348a99b7e630ea2b4708529334ae2af7611a"
 dependencies = [
  "crossterm",
  "futures",
@@ -902,12 +902,12 @@ dependencies = [
 
 [[package]]
 name = "pearl-text"
-version = "0.1.8"
-source = "git+https://github.com/OverbearingPearl/pearl-text.git?rev=c75ef657af5952db77effef4bada9b2e3a1bf2f4#c75ef657af5952db77effef4bada9b2e3a1bf2f4"
+version = "0.1.9"
+source = "git+https://github.com/OverbearingPearl/pearl-text.git?rev=2caefa8c95c5af1677187416fb6285190023f8ed#2caefa8c95c5af1677187416fb6285190023f8ed"
 
 [[package]]
 name = "pearl-tui"
-version = "0.14.5"
+version = "0.14.6"
 dependencies = [
  "crossterm",
  "pearl-terminal",
@@ -918,8 +918,8 @@ dependencies = [
 
 [[package]]
 name = "pearl-vim"
-version = "0.2.7"
-source = "git+https://github.com/OverbearingPearl/pearl-vim.git?rev=e179210a14146488667f8e188de510fb797aeb81#e179210a14146488667f8e188de510fb797aeb81"
+version = "0.2.8"
+source = "git+https://github.com/OverbearingPearl/pearl-vim.git?rev=507a8229d2e9a3eca0611f994936b7e16da36415#507a8229d2e9a3eca0611f994936b7e16da36415"
 dependencies = [
  "pearl-text",
  "unicode-width",
