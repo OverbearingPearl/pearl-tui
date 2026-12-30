@@ -68,13 +68,35 @@ fn given_a_long_run_when_the_shimmer_sweeps_then_its_crest_lights_eight_cells() 
     );
 }
 
-#[rstest]
-fn given_a_short_run_when_the_shimmer_sweeps_then_the_crest_is_the_whole_run() {
-    let spans = style::shimmer_spans("abc", style::dim(), 8);
-    let lit: usize = spans
+/// How many cells of `text` the shimmer lights at `phase`.
+fn lit(text: &str, phase: u64) -> usize {
+    style::shimmer_spans(text, style::dim(), phase)
         .iter()
         .filter(|span| span.style.add_modifier.contains(Modifier::BOLD))
         .map(|span| span.content.chars().count())
-        .sum();
-    assert_eq!(lit, 3, "a short run lost its light: {spans:#?}");
+        .sum()
+}
+
+#[rstest]
+#[case("abcdefghijk", 8, "a wide run's crest stops at eight cells")]
+#[case("abcdefgh", 8, "an eight-cell run is exactly the widest crest")]
+#[case("abcde", 5, "a five-cell run lights whole, never wider than itself")]
+#[case("abc", 3, "a three-cell run lights whole")]
+fn given_a_run_when_the_shimmer_sweeps_then_the_crest_is_three_to_eight_cells(
+    #[case] text: &str,
+    #[case] widest: usize,
+    #[case] why: &str,
+) {
+    let len = text.chars().count() as u64;
+    let mut seen_max = 0usize;
+    for phase in 1..=(len + 8 + 4) * 2 {
+        let lit = lit(text, phase);
+        assert!(
+            lit <= widest,
+            "{why}: {lit} lit at phase {phase}, wider than {widest}: {:#?}",
+            style::shimmer_spans(text, style::dim(), phase)
+        );
+        seen_max = seen_max.max(lit);
+    }
+    assert_eq!(seen_max, widest, "{why}: the crest never reached its width");
 }
