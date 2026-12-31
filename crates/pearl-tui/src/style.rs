@@ -77,7 +77,6 @@ const ACCENT: Color = Color::Indexed(75);
 const OK: Color = Color::Indexed(78);
 const WARN: Color = Color::Indexed(179);
 const FAIL: Color = Color::Indexed(203);
-const RULE: Color = Color::Indexed(240);
 
 /// Paint `style` with `slot` only when the colour theme is active.
 fn hued(style: Style, slot: Color) -> Style {
@@ -203,9 +202,20 @@ pub fn marked() -> Style {
 }
 
 /// Furniture that holds a box together: the panes' rules, quieter than the
-/// words they surround, and a cool grey when hue is available.
+/// words they surround. Ordinary dimness of the terminal's own ink, and no
+/// grey of our own: a fixed grey slot was a guess about a palette we cannot
+/// see, and it landed darker than the words a rule carries.
 pub fn border() -> Style {
-    hued(Style::default().add_modifier(Modifier::DIM), RULE)
+    Style::default().add_modifier(Modifier::DIM)
+}
+
+/// A key named on a rule's hint: weight and the accent hue when the
+/// terminal has one, weight alone otherwise. Never dim -- the rule it sits
+/// on is already dim, and a dim key is a key nobody reads -- and the
+/// sentence beside it stays the pane's own ink, so the key is the part that
+/// stands out.
+pub fn rule_key() -> Style {
+    hued(Style::default().add_modifier(Modifier::BOLD), ACCENT)
 }
 
 /// The runner is lifting this row: weight, and the accent hue.

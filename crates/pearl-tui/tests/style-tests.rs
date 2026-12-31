@@ -115,3 +115,30 @@ fn given_a_run_when_the_shimmer_sweeps_then_the_crest_scales_and_stays_three_to_
     }
     assert_eq!(seen_max, widest, "{why}: the crest never reached its width");
 }
+
+#[rstest]
+fn given_a_rule_when_it_is_painted_then_it_wears_the_terminals_own_dim_ink() {
+    // No grey slot of our own: a rule that picked one was darker than the
+    // words it carries on a palette we never saw.
+    assert_eq!(
+        style::border(),
+        Style::default().add_modifier(Modifier::DIM)
+    );
+    assert_eq!(style::border().fg, None);
+}
+
+#[rstest]
+fn given_a_key_on_a_rule_when_it_is_painted_then_hue_says_where_the_fingers_go() {
+    let painted = style::rule_key();
+    let expected = match style::theme() {
+        Theme::Mono => Style::default().add_modifier(Modifier::BOLD),
+        Theme::Color => Style::default()
+            .add_modifier(Modifier::BOLD)
+            .fg(Color::Indexed(75)),
+    };
+    assert_eq!(painted, expected);
+    assert!(
+        !painted.add_modifier.contains(Modifier::DIM),
+        "a key on a rule is dimmed like the rule it sits on: {painted:?}"
+    );
+}
