@@ -60,10 +60,14 @@ impl Flash {
 
     /// The key still inside its flash life, whether lit or between blinks.
     pub fn running(&self) -> Option<&str> {
-        self.at
-            .as_ref()
-            .filter(|(_, at)| at.elapsed() < self.span())
-            .map(|(key, _)| key.as_str())
+        let (_, at) = self.at.as_ref()?;
+        self.running_after(at.elapsed())
+    }
+
+    /// The key still inside its flash life `elapsed` after it started.
+    fn running_after(&self, elapsed: Duration) -> Option<&str> {
+        let (key, _) = self.at.as_ref()?;
+        (elapsed < self.span()).then_some(key.as_str())
     }
 
     /// The key on a lit beat of its flash, if it is lit now.
@@ -72,8 +76,14 @@ impl Flash {
     /// A three-blink flash of one-second beats and half-second gaps therefore
     /// lives four seconds instead of squeezing its blinks into one.
     pub fn active(&self) -> Option<&str> {
-        let (key, at) = self.at.as_ref()?;
-        lit_at(at.elapsed(), self.lit, self.gap, self.blinks).then_some(key.as_str())
+        let (_, at) = self.at.as_ref()?;
+        self.active_after(at.elapsed())
+    }
+
+    /// The key lit `elapsed` after the flash started, if it is lit then.
+    fn active_after(&self, elapsed: Duration) -> Option<&str> {
+        let (key, _) = self.at.as_ref()?;
+        lit_at(elapsed, self.lit, self.gap, self.blinks).then_some(key.as_str())
     }
 
     pub fn is_active(&self, key: &str) -> bool {
@@ -92,7 +102,13 @@ impl Flash {
     /// `None` when nothing is flashing.
     pub fn next_wake(&self) -> Option<Duration> {
         let (_, at) = self.at.as_ref()?;
-        let now = at.elapsed().as_nanos();
+        self.next_wake_after(at.elapsed())
+    }
+
+    /// How long until the next flip, `elapsed` after the flash started, or
+    /// `None` when it has no flip left to take.
+    fn next_wake_after(&self, elapsed: Duration) -> Option<Duration> {
+        let now = elapsed.as_nanos();
         let total = self.span().as_nanos();
         if now >= total {
             return None;
@@ -136,11 +152,21 @@ mod tests {
     #[test]
     fn flash_marks_only_the_named_key_and_expires() {
         let mut flash = Flash::with_span(Duration::from_millis(20));
+        assert_eq!(flash.active_after(Duration::ZERO), None, "nothing flashed");
         flash.flash("model");
         assert!(flash.is_active("model"));
         assert!(!flash.is_active("effort"));
-        std::thread::sleep(Duration::from_millis(30));
-        assert!(!flash.is_active("model"));
+        assert_eq!(flash.active_after(Duration::from_millis(10)), Some("model"));
+        assert_eq!(
+            flash.active_after(Duration::from_millis(30)),
+            None,
+            "a span flash outlived its span"
+        );
+        assert_eq!(
+            flash.running_after(Duration::from_millis(30)),
+            None,
+            "an expired flash is still running"
+        );
     }
 
     #[test]
@@ -186,33 +212,54 @@ mod tests {
             Flash::with_beats(Duration::from_millis(300), Duration::from_millis(150), 3);
         assert_eq!(flash.next_wake(), None, "nothing flashing asks for no wake");
         flash.flash("model");
-        let first = flash.next_wake().expect("a live flash wants a wake");
-        assert!(
-            first > Duration::from_millis(250) && first <= Duration::from_millis(300),
-            "the first wake is the end of the lit beat: {first:?}"
+        let first = flash
+            .next_wake_after(Duration::ZERO)
+            .expect("a live flash wants a wake");
+        assert_eq!(
+            first,
+            Duration::from_millis(300),
+            "the first wake is the end of the lit beat"
         );
-        assert!(flash.running().is_some());
-        std::thread::sleep(Duration::from_millis(320));
-        assert!(!flash.is_active("model"), "the flash did not go dark");
-        let next = flash.next_wake().expect("a dark beat still wants a wake");
+        assert!(flash.running_after(Duration::ZERO).is_some());
         assert!(
-            next <= Duration::from_millis(150),
-            "the next wake is the start of the next lit beat: {next:?}"
+            !lit_at(
+                Duration::from_millis(320),
+                flash.lit,
+                flash.gap,
+                flash.blinks
+            ),
+            "the flash did not go dark"
         );
-        std::thread::sleep(Duration::from_millis(1_000));
-        assert_eq!(flash.next_wake(), None, "an expired flash asks for no wake");
+        let next = flash
+            .next_wake_after(Duration::from_millis(320))
+            .expect("a dark beat still wants a wake");
+        assert_eq!(
+            next,
+            Duration::from_millis(130),
+            "the next wake is the start of the next lit beat"
+        );
+        assert_eq!(
+            flash.next_wake_after(Duration::from_millis(1_300)),
+            None,
+            "an expired flash asks for no wake"
+        );
     }
 
     #[test]
     fn a_single_span_flash_stays_lit_for_the_whole_span() {
         let mut flash = Flash::with_span(Duration::from_millis(40));
         flash.flash("model");
-        std::thread::sleep(Duration::from_millis(20));
-        assert!(
-            flash.is_active("model"),
-            "the single span flash went dark early"
+        for ms in 0..40 {
+            assert_eq!(
+                flash.active_after(Duration::from_millis(ms)),
+                Some("model"),
+                "the single span flash went dark early at {ms} ms"
+            );
+        }
+        assert_eq!(
+            flash.active_after(Duration::from_millis(40)),
+            None,
+            "the single span flash outlived its span"
         );
-        std::thread::sleep(Duration::from_millis(30));
-        assert!(!flash.is_active("model"));
     }
 }
