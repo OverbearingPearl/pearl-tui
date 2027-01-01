@@ -126,3 +126,24 @@ fn given_a_rule_when_it_is_painted_then_it_wears_the_terminals_own_dim_ink() {
     );
     assert_eq!(style::border().fg, None);
 }
+
+#[rstest]
+fn given_the_wordmarks_heart_when_it_is_painted_then_it_is_pink_and_weighted() {
+    let expected = match style::theme() {
+        Theme::Mono => Style::default().add_modifier(Modifier::BOLD),
+        Theme::Color => Style::default()
+            .add_modifier(Modifier::BOLD)
+            .fg(Color::Indexed(205)),
+    };
+    assert_eq!(style::heart(), expected);
+    // The resting half of a beat keeps the same pink and gives up the weight,
+    // so a monochrome terminal still sees the heart go quiet.
+    assert_eq!(style::heart_rest().fg, style::heart().fg);
+    assert!(style::heart_rest().add_modifier.contains(Modifier::DIM));
+    // The heart is not a state: the pink is not the one red this palette
+    // spends on a warning, so a heart can never be read as an alert.
+    if style::theme() == Theme::Color {
+        assert_ne!(style::heart().fg, style::alert().fg);
+        assert_ne!(style::heart().fg, style::failed().fg);
+    }
+}

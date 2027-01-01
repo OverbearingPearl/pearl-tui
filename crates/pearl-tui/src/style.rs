@@ -77,6 +77,10 @@ const ACCENT: Color = Color::Indexed(75);
 const OK: Color = Color::Indexed(78);
 const WARN: Color = Color::Indexed(179);
 const FAIL: Color = Color::Indexed(203);
+/// The pink the wordmark's heart wears. The one slot here chosen for how it
+/// looks rather than for what it warns about: no reading takes it and no band
+/// turns it, so it cannot be mistaken for a state.
+const HEART: Color = Color::Indexed(205);
 
 /// Paint `style` with `slot` only when the colour theme is active.
 fn hued(style: Style, slot: Color) -> Style {
@@ -242,6 +246,28 @@ pub fn failed() -> Style {
 /// weight: the reading is louder, the name of the reading is not.
 pub fn alert() -> Style {
     hued(Style::default().add_modifier(Modifier::BOLD), FAIL)
+}
+
+/// The heart between the wordmark's numeral and its name: pink when the
+/// terminal named colour support, its weight alone in a monochrome one.
+///
+/// It is the only glyph in the palette that says how someone feels rather than
+/// what a reading warns about, so it is the only one that wears a colour of its
+/// own. The glyph is the text-presentation `♥` (U+2665) and never the emoji
+/// `❤` (U+2764): a terminal that draws the emoji through its colour-emoji font
+/// paints that font's own pink over this slot and drops the hue asked for,
+/// which is what Windows Terminal does with `❤️`. The text glyph keeps the
+/// slot, and a console that draws ambiguous glyphs two cells wide has the
+/// heart measured as two -- see ADR 21.
+pub fn heart() -> Style {
+    hued(Style::default().add_modifier(Modifier::BOLD), HEART)
+}
+
+/// The heart on the half of a beat it rests: the same pink held down to the
+/// terminal's own dimness, so a monochrome terminal reads the beat as weight
+/// coming and going rather than as the heart going out.
+pub fn heart_rest() -> Style {
+    hued(Style::default().add_modifier(Modifier::DIM), HEART)
 }
 
 /// A header item and the key hint some of them carry at the end, split apart:
