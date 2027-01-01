@@ -17,7 +17,9 @@ pub use chooser::{Chooser, window};
 pub use fit::{Width, char_width, set_width, width, width_of as columns};
 pub use flash::Flash;
 pub use frame::{Insets, Offset, Region, Surface};
-pub use host::{BUSY_TICK, Host, Quiet, RunConfig, describe_event, park, run};
+pub use host::{
+    BUSY_TICK, Host, Quiet, RunConfig, WHEEL_HOLD, Wheel, describe_event, is_wheel, park, run,
+};
 pub use style::Theme;
 
 /// The test backend and its plain text, for stories that assert on a frame.

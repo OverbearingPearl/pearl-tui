@@ -7,10 +7,10 @@
 //! nothing here knows what a task, a queue or a price is.
 
 use std::io::{self, Stdout};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use crossterm::cursor::SetCursorStyle;
-use crossterm::event::{Event, KeyEvent, KeyModifiers, MouseEvent};
+use crossterm::event::{Event, KeyEvent, KeyModifiers, MouseEvent, MouseEventKind};
 use crossterm::execute;
 use pearl_terminal::{Enter, Event as TerminalEvent, Runtime};
 use ratatui::Terminal;
@@ -23,6 +23,77 @@ use ratatui::layout::Rect;
 /// rest asks for no tick at all and parks in the terminal's reader, so an idle
 /// surface costs no frames and no wake-ups.
 pub const BUSY_TICK: Duration = Duration::from_millis(33);
+
+/// How long a wheel notch waits for the frame that draws it. Long enough that
+/// the notches of one flick of the wheel land in one frame, short enough that
+/// a hand feels no delay between the wheel and the surface.
+pub const WHEEL_HOLD: Duration = Duration::from_millis(12);
+
+/// The shortest wake the loop asks for. A tick shorter than this is no
+/// guarantee at all: a timer at zero fires at once and the loop spins.
+const MIN_TICK: Duration = Duration::from_millis(1);
+
+/// Whether `mouse` is a turn of the wheel rather than a click or a move. A
+/// wheel notch is a step the screen takes now; every other mouse event is a
+/// place the hand pointed at and is answered as it arrives.
+pub fn is_wheel(mouse: MouseEvent) -> bool {
+    matches!(
+        mouse.kind,
+        MouseEventKind::ScrollUp | MouseEventKind::ScrollDown
+    )
+}
+
+/// The wheel notch waiting for the frame that draws it.
+///
+/// A terminal answers one turn of the wheel with one mouse event, and the
+/// loop draws a frame for each event it reads. That is the right rate while
+/// the surface keeps up. A long report takes longer to paint than a hand
+/// takes to spin the wheel, and then the notches queue up behind the frames:
+/// every one of them is painted long after the hand has stopped, so a flick
+/// carries the surface far past where the hand ended.
+///
+/// A wheel names a place rather than a count. The notch is therefore held
+/// here for [`WHEEL_HOLD`], and a newer notch that arrives first abandons the
+/// one that has not been drawn yet: the older place is already stale. A
+/// burst ends as one frame at the place the hand stopped.
+#[derive(Debug, Default)]
+pub struct Wheel {
+    due: Option<Instant>,
+    held: Option<MouseEvent>,
+}
+
+impl Wheel {
+    /// Hold one notch for the frame that draws it, abandoning the notch held
+    /// before it. The first notch of a burst settles when that frame is due;
+    /// the ones after it join the same hold rather than pushing it away, so
+    /// the surface keeps moving while the wheel is still turning.
+    pub fn push(&mut self, at: Instant, mouse: MouseEvent) {
+        self.due.get_or_insert(at + WHEEL_HOLD);
+        self.held = Some(mouse);
+    }
+
+    /// Whether a notch is waiting for its frame.
+    pub fn waiting(&self) -> bool {
+        self.due.is_some()
+    }
+
+    /// Whether the held notch is owed its frame `now`.
+    pub fn ready(&self, now: Instant) -> bool {
+        self.due.is_some_and(|due| now >= due)
+    }
+
+    /// How long until the held notch is owed a frame, or `None` when nothing
+    /// is held. The loop wakes no later than this.
+    pub fn left(&self, now: Instant) -> Option<Duration> {
+        Some(self.due?.saturating_duration_since(now))
+    }
+
+    /// Take the held notch, for the screen that is about to draw it.
+    pub fn take(&mut self) -> Option<MouseEvent> {
+        self.due = None;
+        self.held.take()
+    }
+}
 
 /// What a live screen must answer for the loop to drive it.
 pub trait Host {
@@ -144,50 +215,88 @@ fn event_loop(
 ) -> io::Result<()> {
     let mut runtime = Runtime::new();
     let mut last_shape: Option<SetCursorStyle> = None;
+    let mut wheel = Wheel::default();
     loop {
         if host.quitting() {
             break;
         }
-        host.before_frame();
-        if host.quitting() {
-            break;
+        // A notch whose hold has passed is taken by this frame, not the next
+        // one: the frame is drawn for it.
+        if wheel.ready(Instant::now()) {
+            answer_wheel(host, &mut wheel);
         }
-        if host.redraw() {
-            terminal.clear()?;
+        // A notch still inside its hold is not drawn. Painting it would be
+        // the stale frame the hold exists to save.
+        if !wheel.waiting() {
+            host.before_frame();
+            if host.quitting() {
+                break;
+            }
+            if host.redraw() {
+                terminal.clear()?;
+            }
+            terminal.draw(|frame| host.draw(frame))?;
+            host.drawn(terminal.current_buffer_mut());
+            if let Some(shape) = host.caret()
+                && last_shape != Some(shape)
+            {
+                execute!(terminal.backend_mut(), shape)?;
+                last_shape = Some(shape);
+            }
+            if host.settle() {
+                continue;
+            }
         }
-        terminal.draw(|frame| host.draw(frame))?;
-        host.drawn(terminal.current_buffer_mut());
-        if let Some(shape) = host.caret()
-            && last_shape != Some(shape)
-        {
-            execute!(terminal.backend_mut(), shape)?;
-            last_shape = Some(shape);
-        }
-        if host.settle() {
-            continue;
-        }
-        runtime.set_tick(host.moving().then_some(host.tick()));
+        // Wake for whichever comes first: the screen's own tick, or the frame
+        // the held notch is owed. A held notch with no tick would otherwise
+        // sit in the reader until something else arrived to draw it.
+        let period = match (wheel.left(Instant::now()), host.moving()) {
+            // A held notch is owed a frame no later than its hold runs out,
+            // and never at a zero delay: a tick of nothing is no tick at all
+            // and the loop would sit in the reader with the notch held.
+            (Some(left), true) => Some(left.max(MIN_TICK).min(host.tick())),
+            (Some(left), false) => Some(left.max(MIN_TICK)),
+            (None, true) => Some(host.tick()),
+            (None, false) => None,
+        };
+        runtime.set_tick(period);
         match runtime.next()? {
             TerminalEvent::Key(key) => {
                 log_terminal(log, &TerminalEvent::Key(key));
+                answer_wheel(host, &mut wheel);
                 host.key(key);
             }
             TerminalEvent::Resize(columns, rows) => {
                 log_terminal(log, &TerminalEvent::Resize(columns, rows));
+                answer_wheel(host, &mut wheel);
                 host.resized(columns, rows);
             }
             TerminalEvent::Paste(text) => {
                 log_terminal(log, &TerminalEvent::Paste(text.clone()));
+                answer_wheel(host, &mut wheel);
                 host.paste(text);
+            }
+            TerminalEvent::Mouse(mouse) if is_wheel(mouse) => {
+                log_terminal(log, &TerminalEvent::Mouse(mouse));
+                wheel.push(Instant::now(), mouse);
             }
             TerminalEvent::Mouse(mouse) => {
                 log_terminal(log, &TerminalEvent::Mouse(mouse));
+                answer_wheel(host, &mut wheel);
                 host.mouse(mouse);
             }
             TerminalEvent::Tick | TerminalEvent::Wake => {}
         }
     }
     Ok(())
+}
+
+/// Hand the screen the wheel notch it is holding, if it holds one. Any other
+/// input goes after the notch: the place the wheel named was named first.
+fn answer_wheel(host: &mut impl Host, wheel: &mut Wheel) {
+    if let Some(mouse) = wheel.take() {
+        host.mouse(mouse);
+    }
 }
 
 /// One line for one event, for the reports that cannot be answered from the

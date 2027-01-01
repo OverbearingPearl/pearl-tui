@@ -10,8 +10,9 @@ Generic terminal UI toolkit:
 - `style` — attribute-only styles with an optional calm 256-colour hue, and
   `split_hint` for the key hint at the end of a header item.
 - `host` — the `Host` trait and `run` loop: terminal lease, probe, enhanced
-  key flags, the `Quiet` backend, cursor-shape suppression and the event log
-  (`PEARL_EVENT_LOG`).
+  key flags, the `Quiet` backend, cursor-shape suppression, `Wheel` (a burst
+  of wheel notches is answered by one frame at the place the hand stopped)
+  and the event log (`PEARL_EVENT_LOG`).
 - `testkit` — a `TestBackend` terminal and plain-text frame reader.
 
 ## In the family
