@@ -1,6 +1,8 @@
 //! Stories for fitting text to the glass without counting cells wrong.
 
-use pearl_tui::fit::{fit, fit_keeping, head, label_keeping, middle, tail, tail_path, width_of};
+use pearl_tui::fit::{
+    Worth, fit, fit_keeping, fit_worth, head, label_keeping, middle, tail, tail_path, width_of,
+};
 use rstest::rstest;
 
 #[rstest]
@@ -79,4 +81,44 @@ fn given_one_character_when_measured_then_its_columns_match_the_whole_text() {
         assert_eq!(char_width(c), width_of(&c.to_string()), "{c}");
     }
     assert_eq!(char_width('中'), 2);
+}
+
+#[rstest]
+fn given_items_of_unequal_worth_when_the_row_narrows_then_the_least_worthwhile_yields_first() {
+    let items = [
+        Worth::new("the logo", 0),
+        Worth::new("ctx 40k/128k", 9),
+        Worth::new("mem 14M", 4),
+    ];
+    let (row, whole) = fit_worth(&items, 24, "  ");
+    assert!(!whole, "the row claimed to be whole: {row}");
+    assert!(row.contains("ctx 40k/128k"), "{row}");
+    assert!(row.ends_with('…'), "{row}");
+    assert!(width_of(&row) <= 24, "{row}");
+
+    // What survives keeps its own place, so the row reads the same way at
+    // every width: the logo is still first, and it is the one that went.
+    let (wide, whole) = fit_worth(&items, 40, "  ");
+    assert!(whole, "a row that fits dropped something: {wide}");
+    assert!(wide.starts_with("the logo"), "{wide}");
+    assert!(wide.contains("mem 14M"), "{wide}");
+    assert!(!wide.contains('…'), "{wide}");
+}
+
+#[rstest]
+fn given_two_items_of_one_worth_when_the_row_narrows_then_the_rightmost_yields() {
+    let items = [Worth::new("a add", 5), Worth::new("s steer", 5)];
+    let (row, whole) = fit_worth(&items, 12, "  ");
+    assert!(row.starts_with("a add"), "{row}");
+    assert!(!row.contains("steer"), "{row}");
+    assert!(row.ends_with('…'), "{row}");
+    assert!(!whole, "{row}");
+    assert!(width_of(&row) <= 12, "{row}");
+}
+
+#[rstest]
+fn given_nothing_at_all_when_the_row_is_fitted_then_it_is_empty_and_whole() {
+    let (row, whole) = fit_worth(&[], 20, "  ");
+    assert_eq!(row, "");
+    assert!(whole);
 }

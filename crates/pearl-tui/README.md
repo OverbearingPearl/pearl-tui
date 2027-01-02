@@ -4,7 +4,8 @@ Generic terminal UI toolkit:
 
 - `frame` — `Insets`, `Offset`, `Region`, `Surface` geometry.
 - `fit` — display-column measurement and whole-item fitting (`width_of`,
-  `fit`, `fit_keeping`, `head`, `tail`, `middle`, `label_keeping`,
+  `fit`, `fit_keeping`, `fit_worth` and its `Worth` for a row whose items are
+  not equally needed, `head`, `tail`, `middle`, `label_keeping`,
   `tail_path`).
 - `marks` — markdown answers drawn as styling and glyphs, never syntax.
 - `style` — attribute-only styles with an optional calm 256-colour hue

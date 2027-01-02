@@ -79,6 +79,78 @@ pub fn fit(items: &[String], width: usize, sep: &str) -> String {
     out
 }
 
+/// One item of a row and how much the row needs it when the width runs out.
+///
+/// `rank` is the whole of the ordering: the highest rank is admitted first and
+/// the lowest is the one that goes. Items of the same rank keep the row's own
+/// order and lose their rightmost first, which is how a row of one kind of item
+/// already behaves.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Worth<'a> {
+    pub text: &'a str,
+    pub rank: u8,
+}
+
+impl<'a> Worth<'a> {
+    /// An item and the rank that says when it yields.
+    pub const fn new(text: &'a str, rank: u8) -> Self {
+        Self { text, rank }
+    }
+}
+
+/// Join whole items by worth, printing them in the order they were given.
+///
+/// [`fit`] drops a suffix, which is right for a row written in reading order
+/// where what comes last is least needed. A header is not: its items are
+/// grouped the way a hand learns them, and the one that must survive a narrow
+/// window is rarely the one at its head. So the row is fitted here by rank
+/// instead -- the highest is admitted first, the lowest yields whole, and what
+/// survives keeps its own place, so the row reads the same way at every width.
+///
+/// The second value says whether the row came out whole. A caller that sets
+/// something against the row's far edge needs to know: a row that gave up an
+/// item is not the row to hang a tail on.
+///
+/// One `…` closes the row when anything was dropped, because a row that prints
+/// only what it could keep claims to be whole.
+pub fn fit_worth(items: &[Worth<'_>], width: usize, sep: &str) -> (String, bool) {
+    let sep_w = width_of(sep);
+    let mut order: Vec<usize> = (0..items.len()).collect();
+    order.sort_by(|&a, &b| items[b].rank.cmp(&items[a].rank).then(a.cmp(&b)));
+    let mut kept = vec![false; items.len()];
+    let mut used = 0usize;
+    let mut dropped = false;
+    for (at, &i) in order.iter().enumerate() {
+        let piece = width_of(items[i].text);
+        let add = if used == 0 { piece } else { sep_w + piece };
+        // Room for the mark that names a cut is reserved from the first
+        // admission on, so admitting a drop never pushes the row over the edge
+        // itself. Once something has been dropped the mark is owed anyway.
+        let reserve = usize::from(dropped || at + 1 < order.len());
+        if used + add + reserve > width {
+            dropped = true;
+            continue;
+        }
+        kept[i] = true;
+        used += add;
+    }
+    let mut out = String::with_capacity(used + 1);
+    let mut first = true;
+    for (i, item) in items.iter().enumerate() {
+        if !kept[i] {
+            continue;
+        }
+        if !std::mem::take(&mut first) {
+            out.push_str(sep);
+        }
+        out.push_str(item.text);
+    }
+    if dropped {
+        out.push('…');
+    }
+    (out, !dropped)
+}
+
 /// Fit everything but a tail that must survive: the keys for help and for
 /// leaving are not something a narrow window may drop.
 pub fn fit_keeping(items: &[String], width: usize, sep: &str, tail: &str) -> String {
