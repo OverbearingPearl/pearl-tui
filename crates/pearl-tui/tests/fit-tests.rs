@@ -122,3 +122,25 @@ fn given_nothing_at_all_when_the_row_is_fitted_then_it_is_empty_and_whole() {
     assert_eq!(row, "");
     assert!(whole);
 }
+
+#[rstest]
+fn given_a_window_that_widens_when_the_row_is_fitted_then_it_never_shows_less() {
+    let items = [
+        Worth::new("a short name", 56),
+        Worth::new("write:~/proj", 60),
+        Worth::new("ctx 40k/128k", 90),
+    ];
+    let mut seen: Vec<String> = Vec::new();
+    for width in 10..=60 {
+        let (row, _) = fit_worth(&items, width, "  ");
+        assert!(width_of(&row) <= width, "{width}: {row}");
+        // Every field the narrower window showed is still there.
+        if let Some(before) = seen.last() {
+            for part in before.split("  ") {
+                let part = part.trim_end_matches('…');
+                assert!(row.contains(part), "{width} lost {part:?}: {row}");
+            }
+        }
+        seen.push(row);
+    }
+}

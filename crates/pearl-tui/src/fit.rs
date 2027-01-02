@@ -104,48 +104,71 @@ impl<'a> Worth<'a> {
 /// where what comes last is least needed. A header is not: its items are
 /// grouped the way a hand learns them, and the one that must survive a narrow
 /// window is rarely the one at its head. So the row is fitted here by rank
-/// instead -- the highest is admitted first, the lowest yields whole, and what
-/// survives keeps its own place, so the row reads the same way at every width.
+/// instead: whole items are given up from the least needed end of the ladder,
+/// one at a time, until the rest fits. The highest rank is therefore the last
+/// to go and the only one a window too narrow for anything else still shows.
 ///
-/// The second value says whether the row came out whole. A caller that sets
-/// something against the row's far edge needs to know: a row that gave up an
-/// item is not the row to hang a tail on.
+/// Giving up one item at a time rather than packing the room by rank is what
+/// keeps a wider window from showing less. Packing admits whatever fits in the
+/// room left, so a wide item of middling rank can take the room a narrow one
+/// of higher rank had; widening the window then loses a reading, which is a
+/// thing a human reads as a bug and is right to.
+///
+/// What survives keeps its own place, so the row reads the same way at every
+/// width. The second value says whether the row came out whole: a caller that
+/// sets something against the row's far edge needs to know whether it still
+/// has a far edge that is its own.
 ///
 /// One `…` closes the row when anything was dropped, because a row that prints
 /// only what it could keep claims to be whole.
 pub fn fit_worth(items: &[Worth<'_>], width: usize, sep: &str) -> (String, bool) {
     let sep_w = width_of(sep);
-    let mut order: Vec<usize> = (0..items.len()).collect();
-    order.sort_by(|&a, &b| items[b].rank.cmp(&items[a].rank).then(a.cmp(&b)));
-    let mut kept = vec![false; items.len()];
-    let mut used = 0usize;
+    let widths: Vec<usize> = items.iter().map(|item| width_of(item.text)).collect();
+    let join = |kept: &[bool]| {
+        let mut out = String::new();
+        let mut first = true;
+        for (i, item) in items.iter().enumerate() {
+            if !kept[i] {
+                continue;
+            }
+            if !std::mem::take(&mut first) {
+                out.push_str(sep);
+            }
+            out.push_str(item.text);
+        }
+        out
+    };
+    let measure = |kept: &[bool]| -> usize {
+        let mut n = 0usize;
+        let mut used = 0usize;
+        for (i, w) in widths.iter().enumerate() {
+            if !kept[i] {
+                continue;
+            }
+            used += *w;
+            n += 1;
+        }
+        used + sep_w * n.saturating_sub(1)
+    };
+    // The drop order is the ladder from the bottom, and the rightmost of two
+    // items of one rank, which is the end a row of one kind of item already
+    // loses.
+    let mut drop_order: Vec<usize> = (0..items.len()).collect();
+    drop_order.sort_by(|&a, &b| items[a].rank.cmp(&items[b].rank).then(b.cmp(&a)));
+    let mut kept = vec![true; items.len()];
     let mut dropped = false;
-    for (at, &i) in order.iter().enumerate() {
-        let piece = width_of(items[i].text);
-        let add = if used == 0 { piece } else { sep_w + piece };
-        // Room for the mark that names a cut is reserved from the first
-        // admission on, so admitting a drop never pushes the row over the edge
-        // itself. Once something has been dropped the mark is owed anyway.
-        let reserve = usize::from(dropped || at + 1 < order.len());
-        if used + add + reserve > width {
-            dropped = true;
-            continue;
+    for &i in &drop_order {
+        // Room for the mark that names the cut is paid for before the row is
+        // called fitted, so admitting the drop never pushes the row past the
+        // edge it is already standing on.
+        if measure(&kept) + usize::from(dropped) <= width {
+            break;
         }
-        kept[i] = true;
-        used += add;
+        kept[i] = false;
+        dropped = true;
     }
-    let mut out = String::with_capacity(used + 1);
-    let mut first = true;
-    for (i, item) in items.iter().enumerate() {
-        if !kept[i] {
-            continue;
-        }
-        if !std::mem::take(&mut first) {
-            out.push_str(sep);
-        }
-        out.push_str(item.text);
-    }
-    if dropped {
+    let mut out = join(&kept);
+    if dropped && measure(&kept) + 1 <= width {
         out.push('…');
     }
     (out, !dropped)
